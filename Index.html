@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GASPOLCELL Digital Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f9;color:#172b43;font-family:Arial,sans-serif}
+header{background:#102d50;color:white;padding:22px 18px}
+header h1{margin:0;font-size:27px;letter-spacing:1px}
+header p{font-size:13px;color:#cbd9e8;margin:7px 0 0}
+main{max-width:760px;margin:auto;padding:16px}
+.hero{background:linear-gradient(130deg,#123c70,#087eaa);padding:25px;color:white;border-radius:15px;margin-bottom:20px}
+.hero h2{margin:0 0 8px}
+.hero p{font-size:14px;line-height:1.5;margin:0}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #d8e0e9;border-radius:8px;font-size:14px;background:white}
+button{border:0;border-radius:8px;padding:11px 14px;background:#087eaa;color:white;font-weight:bold;cursor:pointer}
+button:active{opacity:.8}
+h3{font-size:17px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 20px}
+.categories button{background:white;color:#24415e;border:1px solid #e0e6ed}
+.categories button.active{background:#087eaa;color:white}
+.products{display:grid;gap:10px}
+.product{background:white;border-radius:11px;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 2px 7px #00000008}
+.product h4{margin:0;font-size:15px}
+.product small{color:#718096}
+.price{font-weight:bold;color:#087eaa;margin-top:7px}
+.panel,#login{background:white;padding:18px;border-radius:12px;margin-top:25px}
+#login{max-width:400px;margin:30px auto}
+.admin-item{border-bottom:1px solid #eee;padding:13px 0;font-size:13px}
+.edit{background:#df9826;margin-top:8px}
+.delete{background:#d94343;margin-top:8px}
+.gray{background:#718096}
+.hidden{display:none!important}
+.empty{text-align:center;background:white;padding:22px;border-radius:10px;color:#718096}
+footer{text-align:center;color:#8b96a5;font-size:12px;padding:25px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+.logout{background:#d94343}
+.note{font-size:12px;color:#718096;line-height:1.5}
+.backup{background:#f5f8fc;padding:14px;border-radius:10px;margin-top:20px}
+.backup button{margin:4px 2px}
+hr{border:0;border-top:1px solid #eee;margin:20px 0}
+@media(max-width:390px){.categories{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>GASPOLCELL</h1>
+<p>Digital Store • Pulsa • Paket Data • Token PLN • E-Wallet • Game</p>
+</header>
+
+<main>
+<div class="hero">
+<h2>Selamat Datang!</h2>
+<p>Solusi kebutuhan digital Anda. Mudah, praktis, dan terpercaya.</p>
+</div>
+
+<section id="store">
+<input id="search" placeholder="Cari produk..." oninput="renderProducts()">
+
+<h3>Kategori Produk</h3>
+<div class="categories">
+<button class="active" onclick="setCategory('Semua',this)">Semua</button>
+<button onclick="setCategory('Pulsa',this)">Pulsa</button>
+<button onclick="setCategory('Paket Data',this)">Paket Data</button>
+<button onclick="setCategory('Token PLN',this)">Token PLN</button>
+<button onclick="setCategory('E-Wallet',this)">E-Wallet</button>
+<button onclick="setCategory('Game',this)">Diamond Game</button>
+</div>
+
+<h3>Daftar Produk</h3>
+<div id="products" class="products"></div>
+</section>
+
+<section id="login">
+<h2>Login Admin</h2>
+<p class="note">Masuk untuk mengelola produk GASPOLCELL.</p>
+<input type="password" id="password" placeholder="Masukkan password">
+<button onclick="login()" style="width:100%">Masuk Admin</button>
+<p id="loginError" style="color:#d94343;font-size:13px"></p>
+</section>
+
+<section id="admin" class="panel hidden">
+<div class="row" style="justify-content:space-between;align-items:center">
+<h3>Panel Admin</h3>
+<button class="logout" onclick="logout()">Keluar</button>
+</div>
+
+<hr>
+<h4 id="formTitle">Tambah Produk</h4>
+<input id="name" placeholder="Nama produk">
+<select id="category">
+<option value="Pulsa">Pulsa</option>
+<option value="Paket Data">Paket Data</option>
+<option value="Token PLN">Token PLN</option>
+<option value="E-Wallet">E-Wallet</option>
+<option value="Game">Game</option>
+</select>
+<input id="price" type="number" min="1" placeholder="Harga jual">
+
+<div class="row">
+<button onclick="saveProduct()">Simpan Produk</button>
+<button class="gray" onclick="cancelEdit()">Batal</button>
+</div>
+
+<h4 style="margin-top:25px">Kelola Produk</h4>
+<div id="adminList"></div>
+
+<div class="backup">
+<h4>Backup & Restore Data</h4>
+<p class="note">Simpan cadangan seluruh produk agar tidak hilang jika data browser terhapus.</p>
+<button onclick="exportData()">Download Backup</button>
+<button onclick="document.getElementById('importFile').click()">Pulihkan Backup</button>
+<input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)" style="display:none">
+</div>
+
+<hr>
+<p class="note">Data produk tersimpan di browser perangkat ini. Simpan backup secara berkala.</p>
+</section>
+</main>
+
+<footer>© 2026 GASPOLCELL • All Rights Reserved</footer>
+
+<script>
+const ADMIN_PASSWORD = "Bandung01";
+const WA_NUMBER = "6285882645736";
+const STORAGE_KEY = "gaspolcell_products";
+
+let products = [];
+let selectedCategory = "Semua";
+let editingId = null;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (Array.isArray(saved)) products = saved;
+} catch(e) {
+  products = [];
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(products));
+    return true;
+  } catch(e) {
+    alert("Penyimpanan gagal. Ruang browser mungkin penuh.");
+    return false;
+  }
+}
+
+function rupiah(n) {
+  return "Rp"+Number(n).toLocaleString("id-ID");
+}
+
+function safe(s) {
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
+  })[c]);
+}
+
+function setCategory(cat,btn) {
+  selectedCategory=cat;
+  document.querySelectorAll(".categories button")
+  .forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderProducts();
+}
+
+function renderProducts() {
+  const keyword=document.getElementById("search").value.toLowerCase();
+
+  const list=products.filter(p=>
+    (selectedCategory==="Semua"||p.category===selectedCategory)&&
+    p.name.toLowerCase().includes(keyword)
+  );
+
+  document.getElementById("products").innerHTML=list.length
+  ?list.map(p=>`
+    <div class="product">
+      <div>
+        <h4>${safe(p.name)}</h4>
+        <small>${safe(p.category)}</small>
+        <div class="price">${rupiah(p.price)}</div>
+      </div>
+      <button onclick="orderProduct('${p.id}')">Pesan</button>
+    </div>
+  `).join("")
+  :'<div class="empty">Produk belum tersedia.</div>';
+}
+
+function orderProduct(id) {
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+
+  let message=`Halo GASPOLCELL, saya ingin memesan ${p.name} (${p.category}) dengan harga ${rupiah(p.price)}.`;
+
+  if(p.category==="Token PLN") {
+    const customer=prompt("Masukkan nomor meter atau ID pelanggan PLN:");
+    if(!customer||!customer.trim())return;
+    message+=` Nomor meter/ID pelanggan: ${customer.trim()}.`;
+  }
+
+  const url="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(message);
+  window.open(url,"_blank");
+}
+
+function login() {
+  if(document.getElementById("password").value===ADMIN_PASSWORD) {
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("admin").classList.remove("hidden");
+    document.getElementById("loginError").textContent="";
+    renderAdmin();
+  } else {
+    document.getElementById("loginError").textContent="Password salah!";
+  }
+}
+
+function logout() {
+  document.getElementById("admin").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("password").value="";
+}
+
+function saveProduct() {
+  const name=document.getElementById("name").value.trim();
+  const category=document.getElementById("category").value;
+  const price=Number(document.getElementById("price").value);
+
+  if(!name||!Number.isSafeInteger(price)||price<=0) {
+    alert("Isi nama dan harga produk dengan benar.");
+    return;
+  }
+
+  const oldProducts=JSON.stringify(products);
+
+  if(editingId!==null) {
+    const p=products.find(x=>x.id===editingId);
+    if(p)Object.assign(p,{name,category,price});
+  } else {
+    products.push({
+      id:String(Date.now())+Math.random().toString(36).slice(2),
+      name,category,price
+    });
+  }
+
+  if(!persist()) {
+    products=JSON.parse(oldProducts);
+    return;
+  }
+
+  cancelEdit();
+  renderAll();
+  alert("Produk berhasil disimpan!");
+}
+
+function editProduct(id) {
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+
+  editingId=id;
+  document.getElementById("name").value=p.name;
+  document.getElementById("category").value=p.category;
+  document.getElementById("price").value=p.price;
+  document.getElementById("formTitle").textContent="Edit Produk";
+  document.getElementById("name").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteProduct(id) {
+  if(!confirm("Yakin ingin menghapus produk ini?"))return;
+
+  const oldProducts=products;
+  products=products.filter(p=>p.id!==id);
+
+  if(!persist()) {
+    products=oldProducts;
+    return;
+  }
+
+  renderAll();
+}
+
+function cancelEdit() {
+  editingId=null;
+  document.getElementById("name").value="";
+  document.getElementById("price").value="";
+  document.getElementById("category").value="Pulsa";
+  document.getElementById("formTitle").textContent="Tambah Produk";
+}
+
+function renderAdmin() {
+  const el=document.getElementById("adminList");
+
+  el.innerHTML=products.length
+  ?products.map(p=>`
+    <div class="admin-item">
+      <strong>${safe(p.name)}</strong><br>
+      ${safe(p.category)} — ${rupiah(p.price)}<br>
+      <button class="edit" onclick="editProduct('${p.id}')">Edit</button>
+      <button class="delete" onclick="deleteProduct('${p.id}')">Hapus</button>
+    </div>
+  `).join("")
+  :"<p>Belum ada produk.</p>";
+}
+
+function exportData() {
+  const data={
+    app:"GASPOLCELL",
+    version:2,
+    exportedAt:new Date().toISOString(),
+    products:products
+  };
+
+  const blob=new Blob([JSON.stringify(data,null,2)],{
+    type:"application/json"
+  });
+
+  const url=URL.createObjectURL(blob);
+  const a=document.Website Top Up GASPOLCELL Top Up GASPOLCELL("a");
+  a.href=url;
+  a.download="Backup-GASPOLCELL.json";
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function importData(event) {
+  const file=event.target.files[0];
+  if(!file)return;
+
+  const reader=new FileReader();
+
+  reader.onload=function() {
+    try {
+      const data=JSON.parse(reader.result);
+      const list=Array.isArray(data)?data:data.products;
+
+      if(!Array.isArray(list))throw new Error("Format salah");
+
+      const valid=list.every(p=>
+        p&&
+        typeof p.name==="string"&&p.name.trim()&&
+        ["Pulsa","Paket Data","Token PLN","E-Wallet","Game"].includes(p.category)&&
+        Number.isSafeInteger(p.price)&&p.price>0
+      );
+
+      if(!valid)throw new Error("Data tidak valid");
+
+      if(!confirm("Pulihkan backup? Seluruh produk saat ini akan diganti."))return;
+
+      const previous=products;
+
+      products=list.map(p=>({
+        id:String(p.id||Date.now()+Math.random()),
+        name:p.name.trim(),
+        category:p.category,
+        price:p.price
+      }));
+
+      if(!persist()) {
+        products=previous;
+        return;
+      }
+
+      cancelEdit();
+      renderAll();
+      alert("Backup berhasil dipulihkan!");
+
+    } catch(e) {
+      alert("File backup tidak valid atau rusak!");
+    } finally {
+      event.target.value="";
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+function renderAll() {
+  renderProducts();
+  renderAdmin();
+}
+
+renderAll();
+</script>
+</body>
+</html>
+
+  
